@@ -232,6 +232,7 @@ recover_wan_unless_recent() {
 
 dns_config_ok() {
     sh "$DIR/google_wan_policy.sh" check-dns || return 1
+    sh "$DIR/direct_apps_policy.sh" check-dns || return 1
     # Verify dnsmasq has strict-order and the expected servers
     [ "$(uci -q get dhcp.@dnsmasq[0].strictorder 2>/dev/null || echo "")" = "1" ] || return 1
     [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null || echo "")" = "1" ] || return 1
@@ -880,9 +881,11 @@ tunnel_healthy_confirmed() {
 
 # --- Main health check pipeline ---
 
-# Repair Google policy separately; failure must never restart a working WARP.
+# Repair Google and direct-apps policies separately; failure must never restart a working WARP.
 sh "$DIR/google_wan_policy.sh" >> "$LOG_FILE" 2>&1 ||
     log "Google WAN policy deferred until the WAN is available."
+sh "$DIR/direct_apps_policy.sh" >> "$LOG_FILE" 2>&1 ||
+    log "Direct-apps WAN policy deferred until the WAN is available."
 
 if [ "${ROUTER_SCRIPT_TRIGGER:-}" = firewall ]; then
     log "Starting health check: the firewall was rebuilt."

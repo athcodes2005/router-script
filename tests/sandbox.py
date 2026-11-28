@@ -32,7 +32,8 @@ REWRITES = [
 REAL_TOOLS = ['awk', 'basename', 'cat', 'chmod', 'cmp', 'cp', 'cut', 'date', 'df', 'dirname',
               'grep', 'head', 'ls', 'mkdir', 'mktemp', 'mv', 'rm', 'rmdir', 'sort', 'stat', 'tail',
               'tee', 'touch', 'tr', 'uniq', 'wc']
-DATA_FILES = ['google_domains.txt', 'google_service_ranges.txt', 'blocked_sites.txt', 'warp_clients.txt']
+DATA_FILES = ['google_domains.txt', 'google_service_ranges.txt', 'direct_app_domains.txt',
+              'blocked_sites.txt', 'warp_clients.txt']
 
 PRELUDE = r'''printf '%s\n' "${0##*/} $*" >> "$SIM_LOG"
 flag() { [ -f "$SIM_STATE/$1" ]; }
@@ -156,6 +157,17 @@ case "$key" in
       @AWK@ -v skip="$skip" 'NF && $0 !~ /^#/ { if (skip && !dropped) { dropped = 1; next }
         printf "%s/%s/google_dns4,google_dns6", sep, $0; sep = " " } END { print "" }' "$SIM_PROJ/google_domains.txt"
     fi ;;
+  'dhcp.direct_apps')
+    flag direct_app_ipset_absent && exit 1
+    echo ipset ;;
+  'dhcp.direct_apps.name')
+    flag direct_app_ipset_absent && exit 1
+    echo 'direct_app_dns4 direct_app_dns6' ;;
+  'dhcp.direct_apps.domain')
+    flag direct_app_ipset_absent && exit 1
+    if flag direct_app_ipset_drift; then skip=1; else skip=0; fi
+    @AWK@ -v skip="$skip" 'NF && $0 !~ /^#/ { if (skip && !dropped) { dropped = 1; next }
+      printf "%s%s", sep, $0; sep = " " } END { print "" }' "$SIM_PROJ/direct_app_domains.txt" ;;
   'dhcp.lan.ra'|'dhcp.lan.dhcpv6') echo server ;;
   'dhcp.lan.ra_slaac') echo 1 ;;
   'dhcp.lan.ra_default') if flag lan_ra_default_drift; then echo 0; else echo 2; fi ;;

@@ -1,0 +1,8 @@
+# VPN-sensitive app domains routed directly over IITB WAN (eth0) via dnsmasq ipset.
+# dnsmasq populates direct_app_dns4 and direct_app_dns6 for each suffix and all
+# its subdomains without SIGHUP or DNS cache flushes; LAN IPv6 to direct_app_dns6
+# is rejected with tcp-reset / icmp6-port-unreachable so dual-stack clients use
+# IPv4 over eth0.
+zepto.co.in
+zepto.com
+zeptonow.com

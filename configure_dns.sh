@@ -140,6 +140,7 @@ uci add_list dhcp.@dnsmasq[0].address="/internet.iitb.ac.in/$PORTAL_IP"
 uci add_list dhcp.@dnsmasq[0].address="/sso.iitb.ac.in/$SSO_IP"
 
 sh "$DIR/google_wan_policy.sh" configure-dns
+sh "$DIR/direct_apps_policy.sh" configure-dns
 uci commit dhcp
 
 log "Restarting dnsmasq"

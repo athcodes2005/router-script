@@ -40,6 +40,10 @@ DIRECT_PUBLIC_DOMAINS="${DIRECT_PUBLIC_DOMAINS:-game.clashroyaleapp.com id.super
 # Google direct-WAN bypass: 0 (default) routes all Google services over WARP
 # (tun0); set 1 in .env to route Google IPv4 over direct campus WAN (eth0).
 GOOGLE_WAN_POLICY="${GOOGLE_WAN_POLICY:-0}"
+# Direct-WAN bypass for VPN-sensitive apps (direct_app_domains.txt, e.g. Zepto)
+# via dnsmasq ipset + policy routing (table 103, rule 720, mark 0x200000).
+DIRECT_APPS_WAN_POLICY="${DIRECT_APPS_WAN_POLICY:-1}"
+DIRECT_APP_IPSET_TIMEOUT="${DIRECT_APP_IPSET_TIMEOUT:-900}"
 CAMPUS_ROUTES_FILE="${CAMPUS_ROUTES_FILE:-/tmp/router-script-campus-host-routes}"
 DIRECT_PUBLIC_ROUTES_FILE="${DIRECT_PUBLIC_ROUTES_FILE:-/tmp/router-script-direct-public-host-routes}"
 GAME_SESSION_ROUTES_FILE="${GAME_SESSION_ROUTES_FILE:-/tmp/router-script-game-session-host-routes}"

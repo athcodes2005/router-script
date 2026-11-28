@@ -1487,3 +1487,41 @@ Append new entries at the end. Preserve older entries as historical evidence.
 
 - `../../ensure_network.sh`, `../../tests/test_pipeline.py`
 - [[operations/health-recovery]]
+
+## 2026-11-28 — Direct-WAN ipset policy for Zepto (`direct_apps_policy.sh`)
+
+- Diagnosed Zepto iOS VPN error ("If you're using a VPN, try disabling it and
+  then try again"): live router probes proved CloudFront/AWS WAF returned
+  `HTTP 429 Too Many Requests` (`X-Cache: Error from cloudfront`) over WARP
+  (`tun0`) for `www.zeptonow.com`, `zeptonow.com`, and `www.zepto.com`, while
+  direct IITB WAN (`eth0`) returned `HTTP 202` (`x-amzn-waf-action: challenge`)
+  in 57–93 ms.
+- Because `api.zepto.co.in` and `bff-gateway.zepto.com` publish 8 `AAAA` IPv6
+  records and rotate CloudFront edge IPs frequently, a `/32` IPv4 host-route
+  refresher would leak IPv6 over WARP and race IP rotations, while a hosts-file
+  approach would reintroduce `dnsmasq` `SIGHUP` cache flushes.
+- Added `direct_apps_policy.sh` and `direct_app_domains.txt` (`zepto.co.in`,
+  `zepto.com`, `zeptonow.com`) using OpenWrt 21.02+/GL.iNet 4.11.0 named
+  `config ipset 'direct_apps'` UCI section (`dhcp.direct_apps`, since
+  `/etc/init.d/dnsmasq` ignores legacy `dhcp.@dnsmasq[0].ipset` lists),
+  populating `direct_app_dns4` and `direct_app_dns6` (900 s timeout), LAN-only
+  `PREROUTING` mangle mark bit 21 (`0x200000/0x200000`, appended after
+  `GAME_SESSION_POLICY`), rule `720` → table `103` (`eth0`), and `ip6tables
+  FORWARD` rejects above the `br-lan → tun0` `ACCEPT` rule for instant IPv4
+  fallback.
+- Wired into `defaults.sh`, `configure_dns.sh`, `ensure_network.sh`,
+  `tunnel.sh`, `sync_to_router.sh`, `update_from_git.sh`, and added 8 tests in
+  `tests/test_direct_apps_policy.py` (`sh -n`, `dash -n`, `shellcheck`, and
+  sandbox suite passed).
+- Deployed via `sync_to_router.sh` and verified live from a LAN client (Mac):
+  `www.zeptonow.com` and `www.zepto.com` switched from `HTTP/2 429` (WARP) to
+  `HTTP/2 202` (`x-amzn-waf-action: challenge`) over `eth0`, `api.zepto.co.in`
+  IPv6 rejected in `28 ms` with transparent dual-stack IPv4 fallback, and
+  general traffic remained on WARP (`warp=on`).
+
+## Sources
+
+- `../../direct_apps_policy.sh`, `../../direct_app_domains.txt`, `../../defaults.sh`
+- `../../configure_dns.sh`, `../../ensure_network.sh`, `../../tunnel.sh`
+- `../../sync_to_router.sh`, `../../update_from_git.sh`, `../../tests/test_direct_apps_policy.py`
+- [[systems/policy-routing]], [[systems/script-map]]

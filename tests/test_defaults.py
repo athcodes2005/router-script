@@ -32,6 +32,8 @@ EXPECTED = {
                              'www.trackpan.utiitsl.com psaonline.utiitsl.com www.psaonline.utiitsl.com '
                              'pbv.utiitsl.com www.pbv.utiitsl.com',
     'GOOGLE_WAN_POLICY': '0',
+    'DIRECT_APPS_WAN_POLICY': '1',
+    'DIRECT_APP_IPSET_TIMEOUT': '900',
     'CAMPUS_ROUTES_FILE': '/tmp/router-script-campus-host-routes',
     'DIRECT_PUBLIC_ROUTES_FILE': '/tmp/router-script-direct-public-host-routes',
     'GAME_SESSION_ROUTES_FILE': '/tmp/router-script-game-session-host-routes',

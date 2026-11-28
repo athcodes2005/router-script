@@ -341,6 +341,7 @@ ip -6 route add default dev "$TUN_IF" metric 5 2>/dev/null || ip -6 route replac
 /etc/init.d/odhcpd restart 2>/dev/null || true
 
 sh "$DIR/google_wan_policy.sh" || echo "[WARNING] Google WAN policy needs repair."
+sh "$DIR/direct_apps_policy.sh" || echo "[WARNING] Direct-apps WAN policy needs repair."
 
 echo "[SUCCESS] Full tunnel active: public IPv4/IPv6 via tun0; campus IPv4 via eth0 (QUIC CC: $WARP_CC)."
 
